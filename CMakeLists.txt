@@ -29,6 +29,39 @@ include(GNUInstallDirs)
 # General configuration information
 add_subdirectory("config")
 
+option(WITH_ILP64 "Enable 64-bit default integers (ILP64)" OFF)
+set(TBLITE_ILP64_FLAGS "")
+
+if(WITH_ILP64)
+  set(BLA_SIZEOF_INTEGER 8)
+  set(DFTD4_WITH_ILP64 ON CACHE BOOL "Enable ILP64 in dftd4" FORCE)
+  set(MULTICHARGE_WITH_ILP64 ON CACHE BOOL "Enable ILP64 in multicharge" FORCE)
+
+  if(CMAKE_Fortran_COMPILER_ID MATCHES "GNU|Flang|LLVMFlang")
+    set(TBLITE_ILP64_FLAGS "$<$<COMPILE_LANGUAGE:Fortran>:-fdefault-integer-8>")
+  elseif(CMAKE_Fortran_COMPILER_ID MATCHES "Intel|IntelLLVM|NVHPC")
+    if(WIN32)
+      set(TBLITE_ILP64_FLAGS "$<$<COMPILE_LANGUAGE:Fortran>:/integer-size:64>")
+    else()
+      set(TBLITE_ILP64_FLAGS "$<$<COMPILE_LANGUAGE:Fortran>:-i8>")
+    endif()
+  elseif(CMAKE_Fortran_COMPILER_ID STREQUAL "Cray")
+    set(TBLITE_ILP64_FLAGS "$<$<COMPILE_LANGUAGE:Fortran>:SHELL:-s integer64>")
+  else()
+    message(WARNING "Unknown Fortran compiler ID '${CMAKE_Fortran_COMPILER_ID}'; ILP64 flag not added.")
+  endif()
+  if(TBLITE_ILP64_FLAG)
+    file(GLOB_RECURSE TBLITE_BLAS_LAPACK_SRCS
+      "${CMAKE_CURRENT_SOURCE_DIR}/src/tblite/blas/*.f90"
+      "${CMAKE_CURRENT_SOURCE_DIR}/src/tblite/lapack/*.f90"
+    )
+    set_source_files_properties(
+      ${TBLITE_BLAS_LAPACK_SRCS}
+      PROPERTIES COMPILE_OPTIONS "${TBLITE_ILP64_FLAG}"
+    )
+  endif()
+endif()
+
 if(NOT TARGET "OpenMP::OpenMP_Fortran")
   if(TBLITE_WITH_OpenMP)
     find_package("OpenMP" REQUIRED)
