@@ -50,14 +50,14 @@ if(WITH_ILP64)
   else()
     message(WARNING "Unknown Fortran compiler ID '${CMAKE_Fortran_COMPILER_ID}'; ILP64 flag not added.")
   endif()
-  if(TBLITE_ILP64_FLAG)
+  if(TBLITE_ILP64_FLAGS)
     file(GLOB_RECURSE TBLITE_BLAS_LAPACK_SRCS
       "${CMAKE_CURRENT_SOURCE_DIR}/src/tblite/blas/*.f90"
       "${CMAKE_CURRENT_SOURCE_DIR}/src/tblite/lapack/*.f90"
     )
     set_source_files_properties(
       ${TBLITE_BLAS_LAPACK_SRCS}
-      PROPERTIES COMPILE_OPTIONS "${TBLITE_ILP64_FLAG}"
+      PROPERTIES COMPILE_OPTIONS "${TBLITE_ILP64_FLAGS}"
     )
   endif()
 endif()
