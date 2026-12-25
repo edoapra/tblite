@@ -16,8 +16,8 @@
 
 set(_lib "dftd4")
 set(_pkg "DFTD4")
-set(_url "https://github.com/dftd4/dftd4")
-set(_rev "v4.3.1")
+set(_url "https://github.com/edoapra/dftd4")
+set(_rev "ilp64_dec2026")
 
 if(NOT DEFINED "${_pkg}_FIND_METHOD")
   if(DEFINED "${PROJECT_NAME}-dependency-method")
